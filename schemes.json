@@ -1,0 +1,68 @@
+{
+  "schemes": [
+    {
+      "name": "Ayushman Bharat (PM-JAY)",
+      "domain": "Healthcare",
+      "keywords": ["cancer", "health", "hospital", "sick", "operation", "medical", "doctor", "illness", "bimari", "ilaaj"],
+      "description": "Provides free health insurance of up to ₹5 lakhs per family per year for secondary and tertiary care hospitalization.",
+      "required_details": ["full_name", "age", "district", "ration_card_type", "mobile_number"],
+      "pdf_template": "ayushman_form.pdf"
+    },
+    {
+      "name": "PM Kisan Samman Nidhi",
+      "domain": "Agriculture",
+      "keywords": ["farmer", "crop", "land", "agriculture", "kisan", "kheti", "money for farm", "seeds", "fertilizer"],
+      "description": "Income support of ₹6,000 per year given in 3 installments to all land-holding farmer families.",
+      "required_details": ["full_name", "aadhar_number", "land_size_hectares", "village", "bank_account_number"],
+      "pdf_template": "pmkisan_form.pdf"
+    },
+    {
+      "name": "Pradhan Mantri Awas Yojana (Gramin)",
+      "domain": "Housing",
+      "keywords": ["house", "home", "homeless", "roof", "kucha house", "ghar", "makan", "housing loan", "construct house"],
+      "description": "Financial assistance to construct a pucca house for people living in kucha houses or who are homeless.",
+      "required_details": ["full_name", "annual_income", "caste_category", "current_housing_status"],
+      "pdf_template": "pmay_gramin_form.pdf"
+    },
+    {
+      "name": "e-Shram Card",
+      "domain": "Labor/Social Welfare",
+      "keywords": ["labor", "worker", "daily wage", "construction", "mazdoor", "unorganized worker", "pension", "insurance"],
+      "description": "A national database for unorganized workers (construction, migrant, gig workers) providing accident insurance and social security benefits.",
+      "required_details": ["full_name", "occupation", "aadhar_number", "bank_account_number", "mobile_number"],
+      "pdf_template": "eshram_form.pdf"
+    },
+    {
+      "name": "Pre-Matric Scholarship Scheme",
+      "domain": "Education",
+      "keywords": ["student", "school", "study", "fees", "scholarship", "padhai", "minority", "sc", "st", "books"],
+      "description": "Financial aid for students from minority communities or SC/ST categories studying in class 1 to 10 to help with school fees.",
+      "required_details": ["student_name", "class_grade", "caste_category", "parent_annual_income", "school_name"],
+      "pdf_template": "pre_matric_scholarship_form.pdf"
+    },
+    {
+      "name": "Pradhan Mantri Mudra Yojana (Shishu)",
+      "domain": "Business/Loans",
+      "keywords": ["business", "loan", "shop", "start business", "dukan", "money for business", "vendor", "stall"],
+      "description": "Provides loans up to ₹50,000 for starting small businesses (like shops, stalls) with no collateral required.",
+      "required_details": ["full_name", "business_type", "loan_amount_required", "aadhar_number"],
+      "pdf_template": "mudra_loan_form.pdf"
+    },
+    {
+      "name": "Sukanya Samriddhi Yojana",
+      "domain": "Women/Child",
+      "keywords": ["daughter", "girl child", "marriage", "future", "beti", "saving", "education for girl"],
+      "description": "A small deposit scheme for the girl child to save for her future education and marriage with high interest rates.",
+      "required_details": ["girl_child_name", "girl_age", "parent_name", "deposit_amount"],
+      "pdf_template": "sukanya_samriddhi_form.pdf"
+    },
+    {
+      "name": "Pradhan Mantri Fasal Bima Yojana",
+      "domain": "Agriculture",
+      "keywords": ["crop loss", "rain", "drought", "flood", "crop insurance", "fasal kharab", "nuksan"],
+      "description": "Crop insurance scheme that provides financial support to farmers suffering crop loss/damage arising out of unforeseen events.",
+      "required_details": ["farmer_name", "crop_name", "land_survey_number", "cause_of_loss", "date_of_loss"],
+      "pdf_template": "fasal_bima_form.pdf"
+    }
+  ]
+}

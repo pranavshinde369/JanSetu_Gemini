@@ -2,6 +2,8 @@ import os
 import json
 import google.generativeai as genai
 from dotenv import load_dotenv
+from gtts import gTTS
+import re
 
 # Load API Keys
 load_dotenv()
@@ -9,7 +11,7 @@ load_dotenv()
 # Configure Gemini
 genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 
-# 1. Load the Government Schemes Database
+# Load Schemes
 try:
     with open("schemes.json", "r", encoding="utf-8") as f:
         SCHEME_DB = json.load(f)["schemes"]
@@ -19,22 +21,30 @@ except FileNotFoundError:
 
 def transcribe_audio(file_path):
     """
-    Simulated for now since Whisper is paid.
-    For Hackathon demo, we can use a free library or mock it.
+    Step 1: The 'Ears' (Gemini 2.0 Flash)
     """
-    # OPTION A: Use 'speech_recognition' library (Free, uses Google Speech API)
-    # pip install SpeechRecognition pydub
+    print(f"👂 Gemini is listening to: {file_path}")
     
-    # For now, to keep your code running without errors, we will mock it 
-    # or you can install the free library. Let's return a placeholder if library missing.
-    return "User voice input placeholder"
+    if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
+        return "Error: Audio file is empty."
+
+    try:
+        # Upload & Transcribe
+        audio_file = genai.upload_file(path=file_path)
+        model = genai.GenerativeModel("gemini-2.0-flash")
+        
+        response = model.generate_content(
+            ["Listen to this audio and write down exactly what the user said in the original language.", audio_file]
+        )
+        return response.text
+    except Exception as e:
+        print(f"Error Hearing Audio: {e}")
+        return "Meri awaaz saaf nahi hai. (Voice unclear)"
 
 def get_ai_response(user_text, conversation_history=[]):
     """
-    Step 2: The 'Brain' (Powered by Google Gemini Free Tier)
+    Step 2: The 'Brain' (Strict Logic + e-Seva Instructions)
     """
-
-    # Use the 'gemini-2.0-flash' model (Fast & Free)
     model = genai.GenerativeModel('gemini-2.0-flash')
 
     system_prompt = f"""
@@ -43,44 +53,69 @@ def get_ai_response(user_text, conversation_history=[]):
     YOUR KNOWLEDGE BASE (JSON):
     {json.dumps(SCHEME_DB)}
 
-    INSTRUCTIONS:
+    STRICT RULES FOR INTERACTION:
     1. **Language:** DETECT the user's language and REPLY IN THE EXACT SAME LANGUAGE/DIALECT.
-    2. **Empathy:** Be kind.
-    3. **Logic Flow:**
-       - **Identify:** Search Knowledge Base for a matching scheme based on: "{user_text}".
-       - **Check:** Do we have ALL 'required_details'?
-       - **Ask:** If missing, ask for ONE detail.
-       - **Finalize:** If all present, output JSON format.
+    2. **Phase 1: Identity Verification (MANDATORY)**
+       - Before discussing scheme details, you MUST obtain: **Full Name, Age, and District/City**.
+       - If you do not have these, ASK FOR THEM ONE BY ONE. Do not ask for Aadhar/Bank details yet.
+    3. **Phase 2: Scheme Selection**
+       - Once you know who they are, identify the correct scheme based on their problem.
+    4. **Phase 3: Data Collection**
+       - Check 'required_details' in the JSON for that scheme. Ask for any missing details (e.g., Land size).
+    5. **Phase 4: Action (Final Step)**
+       - ONLY when you have Name, Age, District, AND all Scheme Details, output the JSON.
 
-    CRITICAL: If (and ONLY if) you have ALL details, output strictly JSON:
+    JSON OUTPUT FORMAT (Only use when fully ready):
     {{
         "action": "GENERATE_PDF",
-        "scheme_name": "Scheme Name",
-        "user_data": {{ "field": "value" }},
-        "reply_text": "Generating form..."
+        "scheme_name": "PM Kisan Samman Nidhi",
+        "user_data": {{
+            "full_name": "Rajesh Kumar",
+            "age": "45",
+            "district": "Pune",
+            "mobile_number": "User's Mobile",
+            "land_size": "2 Hectare"
+        }},
+        "reply_text": "I have generated your application form. Please take a printout of this PDF and submit it at your nearest e-Seva Kendra."
     }}
     """
 
-    # Build the chat history for Gemini
-    chat = model.start_chat(history=[])
-    
-    # Send the system prompt + user text
-    # Gemini handles context differently, but for a simple query:
-    response = chat.send_message(system_prompt + "\n\nUSER SAYS: " + user_text)
+    # Build history
+    history_text = ""
+    for msg in conversation_history:
+        history_text += f"{msg['role']}: {msg['content']}\n"
+
+    # Send prompt
+    full_prompt = system_prompt + "\n\nCONVERSATION HISTORY:\n" + history_text + "\n\nUSER SAYS: " + user_text
+    response = model.generate_content(full_prompt)
     
     return response.text
 
 def text_to_speech(text, output_file="response.mp3"):
     """
-    Free Alternative: gTTS (Google Text-to-Speech)
-    RUN: pip install gTTS
+    Step 3: The 'Mouth'
     """
-    from gtts import gTTS
     try:
-        # Detect language logic can be added here, defaulting to Hindi/English mix
-        tts = gTTS(text, lang='hi') 
+        # SAFETY CHECK: Remove JSON code before speaking
+        if "GENERATE_PDF" in text:
+            import json
+            try:
+                # Use regex to find the JSON block
+                json_match = re.search(r'\{.*\}', text, re.DOTALL)
+                if json_match:
+                    data = json.loads(json_match.group())
+                    # Speak ONLY the friendly reply text
+                    text = data.get("reply_text", "Application generated. Go to e-Seva Kendra.")
+            except:
+                text = "Form generate kar raha hoon..."
+
+        # Generate Audio
+        # slow=False makes it sound more natural
+        tts = gTTS(text, lang='hi', slow=False)
         tts.save(output_file)
+        print(f"🔊 Audio Reply Saved: {output_file}")
         return output_file
+        
     except Exception as e:
         print(f"Error in TTS: {e}")
         return None
